@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tagesrapport 7.–13. Dezember 2026</title>
+<meta name="theme-color" content="#0e1116">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tagesrapport">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAC20lEQVR4nO3dvU4bQRhAUYhSE6Uhb5Mios+zpo8o8jYpeYMUllAEvsbB+zPjnFNaCM98ut5d2ay5vft8fwPHfNh7AYxLHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRBEgdJHCRxkMRB+rj9U3798fvFI7++f9l+GePbfVC3W/53yNe7/ZtEng0yqO1OK6c3fM4P/CfGGZRrDtJGcZwZu4PHUINy5CCJgyQOkjhI4iCJgyQOkjhI4iCJgyQO0mJ/z/H0+PDikU/ffi71yzltpeEvcOR4enx4vbibYytmcasOf93Tij52dPnwL43jzRXoYz1rD98FKUkcJHGQxEESB0kcJHGQxEESB0kcpB3usr/EFdwSN9H94tPEcQVZHBw2MkUic5xWrqaMZ1PsaII4ppjjO4y/rwniYC+jxzH+y+sSg+9u9DjYkThI4iCJgzR6HFO8WfRug+9u9DjY0QRxDP7yerfx9zVBHDczzPFfTbGjaT54O0xz8HeNzjFFFgfTxHEw0WSvwBynFXYhDpI4SOIgiYMkDpI4SOIgiYMkDtKlcbz5fZe+jXQ9aw9/gSPHiRUoY22rDn+Z08rRdShjG+sNf7FPZaWwo5WG74KUJA6SOEjiIImDJA6SOEjiIImDJA6SOEgbxXHmnWpuaBtqUAMdOZRxps0GtV0cp7ekjGfjDOr27vP9Zk928PpOeWUctfugdoiDWQx0zcFoxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB+kPNpd52bc1tDQAAAAASUVORK5CYII=">
+<style>
+:root{--bg:#0e1116;--card:#161b22;--line:#2a3340;--txt:#e8edf3;--mut:#9aa6b5;--acc:#4cc2ff;--acc2:#ffcf5a;--ok:#3ddc97}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+#app{max-width:760px;margin:0 auto;padding:0 14px}
+header.top{padding:calc(18px + env(safe-area-inset-top)) 0 8px}
+h1{margin:0;font-size:28px;letter-spacing:-.3px}
+h2{font-size:21px;margin:26px 0 10px}
+h3{font-size:17px;margin:14px 0 8px}
+.sub{color:var(--mut)}
+.muted{color:var(--mut)}.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.card.info{border-color:#2d5a73}
+.card.warnbox{border-color:#7a5a1a;background:#241d0e}
+.warn{color:var(--acc2)}
+.tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(8px + env(safe-area-inset-top)) 0 8px;margin:0 -14px;padding-left:14px;padding-right:14px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;min-width:52px;min-height:50px;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;font-weight:600;cursor:pointer}
+.tab small{font-weight:400;color:var(--mut);font-size:11px}
+.tab.on{background:var(--acc);color:#04202e;border-color:var(--acc)}.tab.on small{color:#04202e}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.jump a{color:var(--acc);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.field{display:flex;flex-direction:column;gap:4px;margin:8px 0;min-width:0}
+.lab{font-size:13px;color:var(--mut)}
+input[type=text],select,textarea{width:100%;min-height:48px;padding:10px 12px;font:inherit;font-size:17px;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:12px;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px}
+input[type=text]:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:0}
+.c input{text-align:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.supp{margin-top:10px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.btn{min-height:46px;padding:8px 16px;font:inherit;font-weight:600;color:var(--txt);background:#212833;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.btn.primary{background:var(--acc);color:#04202e;border-color:var(--acc)}
+.btn:active{transform:scale(.98)}
+.tgl{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.tgl input{position:absolute;opacity:0;width:1px;height:1px}
+.sw{flex:0 0 auto;width:48px;height:28px;border-radius:999px;background:#3a4452;position:relative;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.tgl input:checked+.sw{background:var(--ok)}
+.tgl input:checked+.sw::after{transform:translateX(20px)}
+.tgl input:focus-visible+.sw{outline:2px solid var(--acc);outline-offset:2px}
+.blk{margin:6px 0 12px}
+.ex h3{margin-top:0}
+.exfig{margin:0 0 10px}
+.exfig img{display:block;width:100%;height:auto;border-radius:12px;background:#10141a;min-height:120px}
+.exfig figcaption{margin-top:6px;font-size:12.5px;line-height:1.35}
+.target{font-weight:600;margin:4px 0}
+.setrow{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:8px;align-items:end;padding:10px 0;border-top:1px solid var(--line)}
+.setn{grid-column:1/-1;font-weight:600}
+.setdone{grid-column:1/-1}
+.rirnote{margin:10px 0 4px}
+.rirbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:10px 0}
+.rirbox summary{cursor:pointer;font-weight:600;min-height:32px}
+.meal{border-top:1px solid var(--line);padding:10px 0}
+.meal:first-child{border-top:0}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.metric{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.mv{font-size:22px;font-weight:700;letter-spacing:-.3px}.ml{font-size:14px}
+pre.code{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:340px;overflow:auto;-webkit-user-select:text;user-select:text}
+.rings{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-around;margin-bottom:8px}
+.ring{flex:1 1 130px;max-width:190px;text-align:center}.ring-l{font-size:14px}
+svg.chart{width:100%;height:auto;display:block}
+.share-row{display:grid;grid-template-columns:96px 1fr 62px;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.share-bar{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--line)}
+.share-v{text-align:right;color:var(--mut)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.tablewrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+td:nth-child(2){white-space:normal;min-width:130px}
+th{color:var(--mut);font-weight:600}.r{text-align:right}
+.credits{padding-left:18px}.credits li{margin:8px 0}.credits a{color:var(--acc)}
+footer{margin:24px 0;text-align:center}
+ol{padding-left:20px;margin:6px 0}
+@media (min-width:560px){.setrow{grid-template-columns:70px 1fr 1fr 1.6fr auto}.setn{grid-column:auto;padding-bottom:12px}.setdone{grid-column:auto;padding-bottom:2px}.metrics{grid-template-columns:repeat(4,1fr)}.exfig img{max-width:520px}}
+</style>
+</head>
+<body>
+<div id="app"><noscript>Für den Tagesrapport wird JavaScript benötigt.</noscript></div>
+<script src="plan.js"></script>
+<script src="exmeta.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
