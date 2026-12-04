@@ -1,5 +1,5 @@
-const CACHE = "tagesrapport-v2";
-const CORE = ["./", "index.html", "plan.js", "plan-guide.js", "exmeta.js", "app.js", "manifest.webmanifest", "icon.svg"];
+const CACHE = "tagesrapport-v3";
+const CORE = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
