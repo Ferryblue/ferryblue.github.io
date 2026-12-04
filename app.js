@@ -2,6 +2,9 @@
 /* Tagesrapport 7.–13. Dezember 2026 · Web-App ohne Build */
 
 const STORE_KEY = "tagesrapport-2026-12-07-v1";
+let view = "rapport";
+let planDay = "Mo";
+
 
 // ---------- Hilfen ----------
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -527,6 +530,174 @@ function a2hsHTML() {
   </div>`;
 }
 
+
+function plainTable(cols, rows, emphasis) {
+  return `<div class="tablewrap"><table><thead><tr>${cols.map((c) => "<th>" + esc(c) + "</th>").join("")}</tr></thead><tbody>` +
+    rows.map((r, i) => `<tr${emphasis === i ? ' class="emrow"' : ""}>` + r.map((c) => {
+      if (c && typeof c === "object") return `<td><span class="pill ${c.tone || ""}">${esc(c.text)}</span></td>`;
+      return "<td>" + esc(c) + "</td>";
+    }).join("") + "</tr>").join("") + `</tbody></table></div>`;
+}
+function renderNutBox(T) {
+  const bw = T.bw;
+  const fatL = Math.round(bw * 0.8), fatH = Math.round(bw * 1);
+  const carb = Math.round(bw * 4);
+  const mealL = Math.round(bw * 0.3), mealH = Math.round(bw * 0.4);
+  const cafL = Math.round(bw * 3), cafH = Math.round(bw * 6);
+  const load = (Math.round(bw * 0.3 * 10) / 10).toFixed(1).replace(/\.0$/, "");
+  const rows = [
+    ["Protein", "1.8–2.2 g pro kg", T.pLow + "–" + T.pHigh + " g, Ziel " + T.pTarget + " g"],
+    ["Pro Mahlzeit", "0.3–0.4 g pro kg", mealL + "–" + mealH + " g, 4 bis 5 Mal"],
+    ["Kalorien (Start)", "30–33 kcal pro kg", "ca. " + fmt(T.kcalLow) + "–" + fmt(T.kcalHigh)],
+    ["Fett", "0.8–1 g pro kg", fatL + "–" + fatH + " g"],
+    ["Kohlenhydrate", "der Rest, ca. 4 g pro kg", "ca. " + carb + " g"],
+    ["Wasser", "ca. 35 ml pro kg plus Schweiss", "ca. " + T.waterTarget.toFixed(1) + " Liter"],
+  ];
+  return `<p class="small muted">Die Spalte «Bei dir» rechnet mit deinem Körpergewicht von <b>${esc(String(bw).replace(".", ","))} kg</b> (änderbar oben im Rapport oder hier). Die Formeln gelten für jeden, das ursprüngliche Beispiel war 80 kg.</p>
+    ${plainTable(["Was", "Formel", "Bei dir (" + bw + " kg)"], rows)}
+    <p class="small muted" id="planCaffNote">Koffein bei deinem Gewicht: 3–6 mg/kg sind rund ${cafL}–${cafH} mg. Starte mit etwa 100–200 mg. Kreatin-Aufladen wäre ${load} g pro Tag an 5 bis 7 Tagen, ist aber nicht nötig.</p>`;
+}
+function renderPlanSession() {
+  const s = GUIDE_SESSIONS[planDay];
+  return `<div class="tabs" id="planTabs">${DAY_KEYS.map((d) => `<button class="tab${d === planDay ? " on" : ""}" data-act="planday" data-d="${d}"><span>${d}</span><small>${esc(GUIDE_WEEK[DAY_KEYS.indexOf(d)][1].split("·")[0].trim())}</small></button>`).join("")}</div>
+    <h3>${esc(s.heading)}</h3>
+    <p>${esc(s.intro)}</p>
+    <div class="plan-list">${s.items.map((it) => `<div class="plan-item"><div class="plan-lead">${esc(it.lead)}</div><div><div class="plan-title">${esc(it.title)}</div><div class="muted small">${esc(it.detail || "")}</div></div></div>`).join("")}</div>`;
+}
+function renderWochenplan(T) {
+  const emgMax = Math.max(...GUIDE_EMG.map((b) => b.value));
+  const emg = GUIDE_EMG.map((b) => `<div class="emgrow${b.emphasis ? " em" : ""}"><div class="emgl">${esc(b.label)}</div><div class="track"><div class="fill" style="width:${(b.value / emgMax) * 100}%"></div></div><div class="emgv">${esc(b.display)}</div></div>`).join("");
+  const links = (arr) => `<ul class="srclist">` + arr.map((s) => `<li><a href="${esc(s[2])}" target="_blank" rel="noopener">${esc(s[0])}</a><small>${esc(s[1])}</small></li>`).join("") + `</ul>`;
+  return `
+  <nav class="jump small">
+    <a href="#p-woche">Woche</a><a href="#p-einheiten">Einheiten</a><a href="#p-volumen">Volumen</a><a href="#p-ruecken">Rücken</a><a href="#p-steigern">Steigerung</a><a href="#p-essen">Essen</a><a href="#p-beispiel">Beispieltag</a><a href="#p-supp">Supplements</a><a href="#p-bauch">Bauch</a><a href="#p-tipps">Tipps</a><a href="#p-konsens">Konsens</a><a href="#p-quellen">Quellen</a>
+  </nav>
+  ${metrics([
+    { value: "6", label: "Einheiten", detail: "plus 1 Ruhetag" },
+    { value: "ca. 90 Min.", label: "pro Einheit", detail: "Sonntag etwas kürzer" },
+    { value: "69 / 32", label: "Sätze Beine / Oberkörper", detail: "rund 70 / 30" },
+  ])}
+  <div class="card warnbox small"><b>Vor dem Start.</b> Bei Herz-, Kreislauf-, Nieren- oder Gelenkproblemen, Medikamenten oder Beschwerden frag vorher kurz deine Ärztin oder deinen Arzt. Stoppe eine Übung bei stechendem Gelenkschmerz, Schwindel oder Druck auf der Brust. Sind deine Beine nach Montag so wund, dass Treppen kaum gehen, streiche am Freitag je einen Satz pro Übung und lass den Sonntag zur Ruhe werden. Ein brennender Muskel ist normal, ein stechendes Gelenk nicht.</div>
+
+  <section id="p-woche"><h2>Die Woche auf einen Blick</h2>
+    <div class="card">
+      ${plainTable(["Tag", "Einheit"], GUIDE_WEEK)}
+      <p>Zwischen den drei harten Beintagen liegt jeweils ein Tag Pause für die Oberschenkel: Oberkörper, Ruhetag, Oberkörper. Der Sonntag ist bewusst leicht.</p>
+    </div>
+  </section>
+
+  <section id="p-einheiten"><h2>Deine Einheiten</h2>
+    <div class="card" id="planSession">${renderPlanSession()}</div>
+  </section>
+
+  <section id="p-volumen"><h2>Wochenvolumen pro Muskel</h2>
+    <div class="card">
+      ${plainTable(["Muskel", "Sätze", "Tage"], GUIDE_VOLUME)}
+      <p>Gezählt sind harte Arbeitssätze. Gesäss, Quads und Hamstrings bekommen zusätzlich Reiz von Hack Squat, Kniebeuge und RDL. Ein so hohes Beinvolumen ist für eine intensive Woche gedacht: Hält deine Erholung nicht mit, kürze zuerst Beinpresse und Beinstrecker um je einen Satz.</p>
+    </div>
+  </section>
+
+  <section id="p-ruecken"><h2>Schmaler Rücken: so haben wir ausgewählt</h2>
+    <div class="card">
+      <p class="small muted">Relative Latissimus-Aktivierung in einer EMG-Studie (Bankdrücken ist zum Vergleich hervorgehoben):</p>
+      ${emg}
+      <p>Der Latissimus ist der grosse Muskel unter und hinter den Achseln. In einer EMG-Studie war er beim Latzug rund neunmal aktiver als beim Bankdrücken. Brustpressen, Schulterheben, Trizeps- und Bizepsübungen belasten ihn deshalb kaum.</p>
+      <p>Wir lassen weg: Klimmzüge, Latzug, schwere Ruderübungen, Pullover, gestreckte Arme am Kabel, schweres Kreuzheben und Ab-Wheel (der Lat stabilisiert dabei stark, das ist Biomechanik und nicht aus einer der Quellen). Beim RDL halten die Lats die Stange nah am Körper, darum bleibt das Gewicht mässig.</p>
+      <p>Für die Haltung bleiben Face Pulls und Reverse Pec-Deck mit leichtem Gewicht. Sie trainieren hintere Schulter und mittleren Rücken ohne Lat-Fokus und gleichen die vielen Drückübungen aus.</p>
+      <p>Ehrlich dazu: Eine Garantie gibt es nicht, auch Genetik spielt mit, und der Muskel, den du meinst, könnte auch der Teres major oder die hintere Schulter sein. Schick mir gern eine Beschreibung oder ein Foto der Stelle, dann passe ich die Auswahl an.</p>
+    </div>
+  </section>
+
+  <section id="p-steigern"><h2>Wie du dich steigerst</h2>
+    <div class="card"><ol class="steps">${GUIDE_PROGRESS.map((s) => `<li><b>${esc(s.title)}.</b> ${esc(s.detail)}</li>`).join("")}</ol></div>
+  </section>
+
+  <section id="p-essen"><h2>Essen: deine Zahlen</h2>
+    <div class="card">
+      ${field("Dein Körpergewicht (kg)", numHTML(`data-k="weight" aria-label="Körpergewicht in kg, für den Plan"`, st.weight, "80"))}
+      <div id="planNut">${renderNutBox(T)}</div>
+      <p>Protein stützt sich auf die Quellen unten. Kalorien, Fett, Kohlenhydrate und Wasser sind Faustwerte von mir als Startpunkt, nicht aus den Studien. Prüfe nach 2 bis 3 Wochen, wie sich Gewicht und Bauchumfang entwickeln, und passe an.</p>
+      <div class="card info" style="margin:12px 0 0"><b>Meine Empfehlung bei leichtem Bauch.</b> Starte mit Rekomposition: Trainingstage auf Erhaltungskalorien, Ruhetag etwa 200 bis 300 kcal darunter, Protein hoch. Muskelaufbau mit Überschuss und Fettabbau mit Defizit schliessen sich teilweise aus. Rekomposition klappt laut Übersichtsarbeiten am besten bei Einsteigern und Menschen mit etwas mehr Körperfett. Wächst nach 3 bis 4 Wochen die Taille nicht und die Beine stagnieren, gib an Trainingstagen etwa 100 bis 200 kcal dazu.</div>
+    </div>
+  </section>
+
+  <section id="p-beispiel"><h2>Beispieltag mit Schweizer Zutaten</h2>
+    <div class="card">
+      ${plainTable(["Wann", "Was", "Protein"], GUIDE_SAMPLE, 5)}
+      <p>Dieses Beispiel gilt für 80 kg (rund 160 g Protein). Bei deinem Gewicht von ${T.bw} kg liegt das Proteinziel bei ${T.pTarget} g. Alles bekommst du bei Migros und Coop. Gute Protein-Alternativen sind Skyr, Hüttenkäse, Thon, Linsen und Tofu. Die Proteinwerte sind Richtwerte, schau bei deinem Produkt auf die Packung.</p>
+    </div>
+  </section>
+
+  <section id="p-shake"><h2>Shake, Kreatin, Wasser</h2>
+    <div class="card"><ol class="steps">
+      <li><b>Shake rund ums Training.</b> Eine Portion mit 25–40 g Protein nach dem Training oder als Snack, wenn du das Tagesziel sonst nicht erreichst. Der Zeitpunkt ist zweitrangig, der anabole Effekt des Trainings hält mindestens 24 Stunden an.</li>
+      <li><b>Kreatin täglich.</b> 3–5 g Kreatin-Monohydrat jeden Tag, auch am Ruhetag, zu jeder Tageszeit. Am einfachsten im Shake oder zum Frühstück. Aufladen mit rund 0.3 g pro kg an 5 bis 7 Tagen geht schneller, ist aber nicht nötig.</li>
+      <li><b>Wasser über den Tag.</b> Trinke regelmässig und achte darauf, dass dein Urin hellgelb ist. Kreatin verursacht laut ISSN keine Dehydrierung.</li>
+    </ol></div>
+  </section>
+
+  <section id="p-supp"><h2>Supplements: was bringt was</h2>
+    <div class="card">
+      ${plainTable(["Mittel", "Dosis", "Evidenz"], GUIDE_SUPP)}
+      <ul class="bul">
+        <li>Kreatin ist das am besten belegte Mittel für Kraft und Muskelaufbau und laut ISSN auch langfristig sicher. Dein Gewicht kann um ein bis zwei Kilo steigen, das ist Wasser im Muskel.</li>
+        <li>Pulver ersetzt keine Mahlzeit, es hilft nur, dein Proteinziel zu erreichen.</li>
+        <li>Koffein: Bei ${T.bw} kg wären 3–6 mg/kg rund ${Math.round(T.bw * 3)}–${Math.round(T.bw * 6)} mg. Starte mit etwa 100–200 mg und nimm es nicht am späten Nachmittag, sonst leidet der Schlaf.</li>
+        <li>Vitamin D: Laut BLV sind gesunde Menschen mit ausgewogener Ernährung meist gut versorgt, im Winter ist der Spiegel aber oft tiefer. Lass ihn beim Arzt messen, bevor du dosierst. Bleib ohne ärztlichen Rat unter 4'000 IE pro Tag.</li>
+        <li>Magnesium: Eine Meta-Analyse fand keinen klaren Effekt auf Kraft oder Leistung, wenn der Magnesiumspiegel normal ist. Es kann bei Krämpfen oder Schlaf helfen, die Belege sind gemischt. Wenn, dann Citrat oder Glycinat, Oxid wird schlecht aufgenommen.</li>
+        <li>Omega-3: Für Herz und Gesundheit sinnvoll, ein bis zwei Fischmahlzeiten pro Woche (Lachs, Sardinen) reichen oft. Muskelaufbau-Effekt unklar.</li>
+        <li>BCAA brauchst du bei genug Protein nicht, das ist meine Einschätzung. Testo-Booster und Fatburner empfehle ich nicht.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="p-bauch"><h2>Flacherer Bauch, realistisch</h2>
+    <div class="card"><ul class="bul">
+      <li>Kein Spot Reduction: In einer Studie senkte sechs Wochen Bauchtraining weder Bauchfett noch Taillenumfang. Fett geht am ganzen Körper runter.</li>
+      <li>Was zählt: eine Kalorienbilanz um Erhaltung oder leicht darunter, viel Protein und schweres Beintraining. Beine und Hüfte sind die grössten Muskeln und verbrauchen am meisten.</li>
+      <li>Schritte als Alltagsbewegung: 8'000–10'000 pro Tag, auch am Ruhetag. Keine harten Intervalle diese Woche, deine Beine brauchen die Erholung.</li>
+      <li>Schlaf: Gib dir 7 bis 9 Stunden. In einer Studie senkten fünf Nächte mit nur 4 Stunden Schlaf die Muskelproteinsynthese um rund 19 %.</li>
+      <li>Core machst du trotzdem: Er stärkt Rumpf und Kniebeuge, flacher wird der Bauch aber über das Fett.</li>
+      <li>Erwartung: In einer Woche siehst du keinen Unterschied am Bauch. Messe über 4 bis 8 Wochen.</li>
+    </ul></div>
+  </section>
+
+  <section id="p-tipps"><h2>Tipps, damit es Spass macht</h2>
+    <div class="card"><ul class="bul">
+      <li>Spiel deine Playlist, hol dir einen Trainingspartner oder mach es zur Challenge: jede Woche ein Rekord bei einer Übung.</li>
+      <li>Bereite am Sonntag Poulet, Reis und Quark vor, dann bleibt unter der Woche keine Ausrede.</li>
+      <li>Iss nach dem Beintraining ein gutes Essen und geniesse es. Beinmuskeln wachsen nicht mit leerem Magen.</li>
+      <li>Mach nach den Beintagen 5 Minuten Dehnen, das fühlt sich gut an und hilft dir, tief in den Kniebeugen zu bleiben.</li>
+      <li>Tiefe Wiederholungen mit Kontrolle sind besser als schweres Gewicht mit kurzer Bewegung.</li>
+      <li>Wenn eine Übung zwickt, tausche sie gegen eine ähnliche, ohne schlechtes Gewissen.</li>
+    </ul></div>
+  </section>
+
+  <section id="p-konsens"><h2>Was alle Quellen sagen</h2>
+    <div class="card">
+      ${plainTable(["Thema", "Konsens", "Quellen"], GUIDE_CONSENSUS)}
+      <p>Die Quellen sind nicht in jedem Punkt gleich streng. Bei Pausen und Beinübungen ist es eine Tendenz, bei Volumen, Frequenz und Protein sind die Daten am dichtesten. Die Hip-Thrust-Studie ist ein Preprint ohne abgeschlossene Begutachtung.</p>
+    </div>
+  </section>
+
+  <section id="p-quellen"><h2>Quellen</h2>
+    <div class="card">
+      <h3>Training</h3>
+      ${links(GUIDE_SRC_TRAIN)}
+      <h3>Ernährung, Supplements, Bauch</h3>
+      ${links(GUIDE_SRC_NUT)}
+      <p class="small muted">Gefunden von Grok Bot am 4. Dezember 2026. Ein Startplan, keine ärztliche Beratung.</p>
+    </div>
+  </section>`;
+}
+function applyView() {
+  const tr = document.getElementById("trackerView");
+  const pl = document.getElementById("planView");
+  if (tr) tr.hidden = view !== "rapport";
+  if (pl) pl.hidden = view !== "plan";
+  document.querySelectorAll(".viewtab").forEach((b) => b.classList.toggle("on", b.getAttribute("data-v") === view));
+}
+
 function build() {
   const W = allStats(), T = targets();
   const app = $("#app");
@@ -538,6 +709,11 @@ function build() {
   </header>
   ${STORE ? "" : `<div class="card warnbox small"><b>Speichern nicht möglich.</b> Dein Browser blockiert das lokale Speichern (z. B. privater Modus). Deine Eingaben bleiben nur, bis du die Seite schliesst. Kopiere den Sicherungscode ganz unten.</div>`}
   ${a2hsHTML()}
+  <nav class="views" role="tablist" aria-label="Ansicht">
+    <button class="viewtab${view === "rapport" ? " on" : ""}" data-act="view" data-v="rapport">Rapport</button>
+    <button class="viewtab${view === "plan" ? " on" : ""}" data-act="view" data-v="plan">Wochenplan</button>
+  </nav>
+  <div id="trackerView" ${view === "plan" ? "hidden" : ""}>
   <nav class="tabs" id="tabs">${renderTabs(W)}</nav>
   <nav class="jump small"><a href="#training">Training</a><a href="#trinken">Trinken</a><a href="#essen">Essen</a><a href="#koerper">Körper</a><a href="#zusammenfassung">Heute</a><a href="#diagramme">Diagramme</a><a href="#woche">Woche</a><a href="#sichern">Sichern</a></nav>
   <section id="ziele"><h2>Start und Ziele</h2>
@@ -574,7 +750,10 @@ function build() {
   <section id="bildnachweis"><h2>Bildnachweis</h2>
     <div class="card"><p class="small muted">Alle Fotos zeigen echte Personen und stehen unter freien Lizenzen. Bei Pexels ist die Nennung freiwillig. Die Bilder sind teils verkleinert und beschriftet.</p><ul class="credits small">${renderCredits()}</ul></div>
   </section>
+  </div>
+  <div id="planView" ${view === "rapport" ? "hidden" : ""}>${renderWochenplan(T)}</div>
   <footer class="small muted">Dies ist ein persönliches Trainingsjournal und kein medizinischer Rat.</footer>`;
+  applyView();
   refresh();
   loadVisibleImages();
 }
@@ -582,7 +761,7 @@ function build() {
 function refresh() {
   const W = allStats(), T = targets();
   const day = st.day, ds = W.stats[DAY_KEYS.indexOf(day)];
-  $("#tabs").innerHTML = renderTabs(W);
+  if ($("#tabs")) $("#tabs").innerHTML = renderTabs(W);
   $("#zieleMetrics").innerHTML = renderZiele(T);
   $("#sumMetrics").innerHTML = renderSummary(W, T);
   $("#dayText").textContent = dayReport(day, T);
@@ -601,6 +780,11 @@ function refresh() {
     const el = document.querySelector('[data-cnt="' + ex.id + '"]');
     if (el) { const ss = setsOf(st.days[day], ex); el.textContent = ss.filter((s) => s.done).length + " von " + ss.length + " Sätzen erledigt"; }
   }
+  const nut = $("#planNut");
+  if (nut) nut.innerHTML = renderNutBox(T);
+  document.querySelectorAll('[data-k="weight"]').forEach((el) => {
+    if (document.activeElement !== el && el.value !== st.weight) el.value = st.weight;
+  });
 }
 
 // ---------- Bilder (als Skripte, funktionieren auch offline) ----------
@@ -695,7 +879,19 @@ document.addEventListener("click", async (e) => {
   if (!b) return;
   const act = b.getAttribute("data-act");
   const day = st.day;
-  if (act === "day") {
+  if (act === "view") {
+    view = b.getAttribute("data-v");
+    if (view === "plan") planDay = st.day;
+    const pv = $("#planView");
+    if (pv) pv.innerHTML = renderWochenplan(targets());
+    applyView();
+    if (view === "plan") window.scrollTo({ top: 0, behavior: "smooth" });
+    else loadVisibleImages();
+  } else if (act === "planday") {
+    planDay = b.getAttribute("data-d");
+    const box = $("#planSession");
+    if (box) box.innerHTML = renderPlanSession();
+  } else if (act === "day") {
     st.day = b.getAttribute("data-d"); save();
     $("#training").innerHTML = renderTraining();
     const T = targets();
